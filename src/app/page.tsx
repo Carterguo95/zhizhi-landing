@@ -1,34 +1,30 @@
-import { FAQSection } from "@/components/FAQSection";
-import { FooterCTA } from "@/components/FooterCTA";
-import { GlobalRefraction } from "@/components/GlobalRefraction";
 import { HeroSection } from "@/components/HeroSection";
-import { NarrativeFlow } from "@/components/NarrativeFlow";
 import { ProductJourney } from "@/components/ProductJourney";
-import { SiteNav } from "@/components/SiteNav";
-import { TrustMetrics } from "@/components/TrustMetrics";
+import { ReadingMemory } from "@/components/ReadingMemory";
+import { Journal } from "@/components/Journal";
+import { FAQSection } from "@/components/FAQSection";
+
+export const metadata = { alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } } };
+
+const app = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "知之 ZHIZHI",
+  applicationCategory: "LifestyleApplication",
+  operatingSystem: "iOS",
+  url: "https://zhizhi.one",
+  description: "无需生日即可根据近况阅读今日行动和洞察，在足迹中回看与收藏。补充出生资料后可查看个人命盘，双人关系解读需双方资料。",
+};
 
 export default function Home() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        name: "知之 ZHIZHI",
-        applicationCategory: "LifestyleApplication",
-        operatingSystem: "iOS",
-        description: "知之结合个人命盘、当下时间和过去的记录，主动发现值得留意的问题，帮助用户了解自己、看清时机和整理选择。",
-        offers: { "@type": "Offer", price: "0", priceCurrency: "CNY", description: "核心内测申请开放中" },
-    };
-
-    return (
-        <main id="main-content">
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-            <GlobalRefraction />
-            <SiteNav />
-            <HeroSection />
-            <NarrativeFlow />
-            <ProductJourney />
-            <TrustMetrics />
-            <FAQSection />
-            <FooterCTA />
-        </main>
-    );
+  return (
+    <main id="main-content">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(app) }} />
+      <HeroSection />
+      <ProductJourney />
+      <ReadingMemory />
+      <Journal />
+      <FAQSection />
+    </main>
+  );
 }

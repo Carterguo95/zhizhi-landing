@@ -14,7 +14,7 @@ function isValidEmail(email: string): boolean {
 
 export async function submitWaitlistEmail(email: string): Promise<WaitlistResult> {
     // Server-side validation
-    if (!email || !isValidEmail(email)) {
+    if (typeof email !== "string" || !isValidEmail(email.trim())) {
         return { success: false, error: "invalid_email" };
     }
 
@@ -46,13 +46,13 @@ export async function submitWaitlistEmail(email: string): Promise<WaitlistResult
             // Also send a welcome email if Resend is configured
             if (resend) {
                 try {
-                    await resend.emails.send({
+                    const { error } = await resend.emails.send({
                         from: 'ZHIZHI <hello@zhizhi.one>',
                         to: email.trim().toLowerCase(),
                         subject: '你已加入知之内测名单',
                         react: WaitlistWelcomeEmail({ email: email.trim().toLowerCase() }),
                     });
-                    console.log(`Welcome email successfully sent to ${email}`);
+                    if (error) console.error("Welcome email was not sent:", error.name);
                 } catch (emailError) {
                     console.error("Failed to send welcome email via Resend:", emailError);
                     // We still return success because they are on the waitlist (Google Sheet)
