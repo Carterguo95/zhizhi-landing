@@ -1,108 +1,242 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Image from "next/image";
+import "./product-journey.css";
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  Maximize2,
+  X,
+  CirclePause,
+  CirclePlay,
+  Orbit,
+} from "lucide-react";
+import { tours } from "@/data/preview";
 
-type ScreenVariant = "today" | "insight" | "reading";
-
-const journey = [
-    {
-        index: "01",
-        label: "TODAY",
-        nav: "首页",
-        title: "每天打开，\n先看今天最该注意什么。",
-        body: "首页会根据当天的时间变化，给你一个最值得先看的主题和可以马上做的建议。",
-        variant: "today" as ScreenVariant,
-        image: "/product/zhizhi-home.jpg",
-        alt: "知之首页，展示今日判断与事业、健康场景建议",
-    },
-    {
-        index: "02",
-        label: "INSIGHT",
-        nav: "知之",
-        title: "觉得说中了，\n就继续把它问清楚。",
-        body: "知之先告诉你这件事为什么会反复出现。你可以接着追问，直到它和眼前的选择真正连起来。",
-        variant: "insight" as ScreenVariant,
-        image: "/product/zhizhi-insight.jpg",
-        alt: "知之洞察页，展示感情运势卡片与逐项解读",
-    },
-    {
-        index: "03",
-        label: "READING",
-        nav: "完整解读",
-        title: "把完整解读看完，\n再问你真正关心的事。",
-        body: "财运、关系和健康会被放在同一份解读里。看完之后，你可以沿着最在意的问题继续追问。",
-        variant: "reading" as ScreenVariant,
-        image: "/product/zhizhi-reading.jpg",
-        alt: "知之完整解读页，展示财运、感情、健康分析与继续追问入口",
-    },
-];
-
-function ProductScreen({ image, alt }: { image: string; alt: string }) {
-    return (
-        <div className="product-phone">
-            <div className="product-phone-screen">
-                <Image
-                    src={image}
-                    alt={alt}
-                    width={736}
-                    height={1600}
-                    sizes="(max-width: 760px) 78vw, 380px"
-                    loading="lazy"
-                />
-            </div>
-        </div>
-    );
+function PhoneStatus() {
+  return (
+    <span className="status-bar" aria-hidden="true">
+      <b>9:41</b>
+      <i />
+      <svg viewBox="0 0 70 14" fill="currentColor">
+        <path d="M1 12V9h3v3zm5 0V7h3v5zm5 0V4h3v8zm5 0V1h3v11zm9-8q8-7 16 0l-2 2q-6-5-12 0zm3.2 3q4.8-4 9.6 0l-2 2q-2.8-2.5-5.6 0zm3 3q1.8-1.6 3.6 0L33 12z" />
+        <rect x="46" y="1" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".6" />
+        <rect x="47.5" y="2.5" width="18" height="8" rx="1.8" />
+        <path d="M68 4v5q3-2.5 0-5" />
+      </svg>
+    </span>
+  );
 }
 
 export function ProductJourney() {
-    return (
-        <section className="section section-journey page-shell" id="journey" aria-labelledby="journey-title">
-            <aside className="journey-intro">
-                <div className="journey-heading">
-                    <p className="section-kicker">03 / 你会怎么用</p>
-                    <h2 id="journey-title">从今天的提醒，<br />到把问题问清楚。</h2>
-                </div>
-                <div className="journey-summary">
-                    <p className="section-intro">先看今天最值得留意什么，再打开完整解读，沿着你真正关心的事继续问。</p>
-                    <ol className="journey-index">
-                        <li><span>01</span>首页 · 今天先留意什么</li>
-                        <li><span>02</span>知之 · 把原因和选择问清楚</li>
-                        <li><span>03</span>完整解读 · 沿着问题继续追问</li>
-                    </ol>
-                    <p className="journey-calibration" aria-hidden="true">RELATION DEPTH / 01—03</p>
-                </div>
-            </aside>
+  const [chapter, setChapter] = useState(0);
+  const [step, setStep] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const viewer = useRef<HTMLDialogElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const inView = useInView(stage, { amount: 0.55 });
+  const reduce = useReducedMotion();
+  const tour = tours[chapter];
+  const current = tour.steps[step];
+  const playing = inView && !paused && !reduce;
 
-            <div className="journey-stages">
-                {journey.map((item, index) => (
-                    <motion.article
-                        className={`product-stage stage-${item.variant}`}
-                        key={item.label}
-                        initial={{ opacity: 0, y: 48 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: "-100px" }}
-                        transition={{ duration: 0.85, delay: index * 0.04, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                        <div className="stage-spectrum" aria-hidden="true" />
-                        <span className="stage-register" aria-hidden="true">ARCHIVE / {item.index}</span>
-                        <div className="product-stage-copy">
-                            <p className="product-stage-meta">{item.index} · {item.label}</p>
-                            <h3>{item.title.split("\n").map((line) => <span key={line}>{line}</span>)}</h3>
-                            <p>{item.body}</p>
-                        </div>
-                        <ProductScreen image={item.image} alt={item.alt} />
-                        <motion.div
-                            className="stage-scan-line"
-                            initial={{ scaleX: 0 }}
-                            whileInView={{ scaleX: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 1.1, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                            aria-hidden="true"
-                        />
-                    </motion.article>
-                ))}
-            </div>
-        </section>
-    );
+  function chooseChapter(index: number) {
+    setChapter(index);
+    setStep(0);
+  }
+
+  function move(direction: number, manual: boolean) {
+    if (manual) setPaused(true);
+    const next = step + direction;
+    if (next >= tour.steps.length) chooseChapter((chapter + 1) % tours.length);
+    else if (next < 0) {
+      const prev = (chapter + tours.length - 1) % tours.length;
+      setChapter(prev);
+      setStep(tours[prev].steps.length - 1);
+    } else setStep(next);
+  }
+
+  function handleKeys(event: KeyboardEvent) {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      move(event.key === "ArrowRight" ? 1 : -1, true);
+    }
+  }
+
+  return (
+    <section
+      id="journey"
+      className="journey"
+      aria-labelledby="journey-title"
+      style={{ "--tone": tour.tone } as CSSProperties}
+    >
+      <div className="preview-heading">
+        <p>
+          <Orbit size={17} /> App 预览
+        </p>
+        <h2 id="journey-title" key={chapter}>
+          {tour.question}
+        </h2>
+      </div>
+
+      <div className="preview-stage" ref={stage} data-count={tour.steps.length} onKeyDown={handleKeys}>
+        <div className="preview-steps" role="group" aria-label={tour.label + "演示步骤"}>
+          {tour.steps.map(({ image, name, icon: Icon, text }, i) => (
+            <button
+              type="button"
+              key={name}
+              aria-label={name}
+              aria-describedby={"hint-" + image}
+              aria-pressed={i === step}
+              className="preview-hint"
+              onClick={() => {
+                setStep(i);
+                setPaused(true);
+              }}
+            >
+              <span className="hint-name">
+                <Icon size={18} />
+                {name}
+              </span>
+              <span className="hint-copy" id={"hint-" + image}>
+                {text}
+              </span>
+            </button>
+          ))}
+        </div>
+        <motion.div
+          className="preview-device"
+          onPanEnd={(_, { offset }) => {
+            if (Math.abs(offset.x) > 42 && Math.abs(offset.x) > Math.abs(offset.y))
+              move(offset.x < 0 ? 1 : -1, true);
+          }}
+        >
+          <div className="preview-orbit" data-playing={playing} aria-hidden="true" />
+          <button
+            className="phone"
+            type="button"
+            aria-label="预览下一步"
+            aria-describedby={"hint-" + current.image}
+            onClick={() => move(1, true)}
+          >
+            <span className="screen" data-image={current.image}>
+              <AnimatePresence initial={false}>
+                <motion.span
+                  className="preview-image"
+                  key={current.image}
+                  initial={{ opacity: 0, y: reduce ? 0 : "6%" }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: reduce ? 0 : "-6%" }}
+                  transition={{ duration: reduce ? 0 : 0.52, ease: [0.22, 0.8, 0.24, 1] }}
+                >
+                  <Image
+                    draggable={false}
+                    loading="eager"
+                    src={"/product/" + current.image + ".webp"}
+                    alt=""
+                    width={900}
+                    height={1955}
+                    unoptimized
+                  />
+                </motion.span>
+              </AnimatePresence>
+              <PhoneStatus />
+            </span>
+          </button>
+        </motion.div>
+        <p className="preview-caption" key={current.name}>
+          {current.text}
+        </p>
+      </div>
+
+      <div className="preview-navigation">
+        <button
+          className="expand-preview"
+          type="button"
+          aria-label="放大预览"
+          title="放大预览"
+          aria-haspopup="dialog"
+          onClick={() => {
+            setPaused(true);
+            viewer.current?.showModal();
+          }}
+        >
+          <Maximize2 size={16} />
+        </button>
+        <div className="preview-chapters" role="group" aria-label="预览主题">
+          {tours.map(({ label }, i) => (
+            <button type="button" key={label} aria-pressed={chapter === i} onClick={() => chooseChapter(i)}>
+              {chapter === i && (
+                <motion.span
+                  layoutId="preview-selection"
+                  transition={{ duration: reduce ? 0 : 0.38, ease: [0.22, 0.8, 0.24, 1] }}
+                />
+              )}
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="preview-play"
+          aria-label={paused ? "继续播放" : "暂停播放"}
+          onClick={() => setPaused((p) => !p)}
+        >
+          {paused ? <CirclePlay /> : <CirclePause />}
+          <svg key={current.image} viewBox="0 0 36 36" className="play-progress" aria-hidden="true">
+            <circle
+              cx="18"
+              cy="18"
+              r="16"
+              pathLength="100"
+              style={{ animationPlayState: playing ? "running" : "paused" }}
+              onAnimationEnd={() => {
+                if (playing) move(1, false);
+              }}
+            />
+          </svg>
+        </button>
+      </div>
+      <div className="preview-note">
+        App 界面演示，人物与情境均为虚构。
+        <a href="#method">
+          为什么是知之 <ArrowDown size={13} />
+        </a>
+      </div>
+      <dialog
+        className="screen-viewer"
+        ref={viewer}
+        aria-label="放大预览"
+        onKeyDown={handleKeys}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) viewer.current?.close();
+        }}
+      >
+        <div className="viewer-tools">
+          <button type="button" aria-label="上一张" onClick={() => move(-1, true)}>
+            <ArrowLeft size={19} />
+          </button>
+          <button type="button" aria-label="下一张" onClick={() => move(1, true)}>
+            <ArrowRight size={19} />
+          </button>
+          <span aria-live="polite">{current.name}</span>
+          <button type="button" aria-label="关闭大图" onClick={() => viewer.current?.close()}>
+            <X size={20} />
+          </button>
+        </div>
+        <div className="viewer-content" key={current.image}>
+          <Image
+            src={"/product/" + current.image + ".webp"}
+            alt={current.name + "，" + current.text}
+            width={900}
+            height={1955}
+            unoptimized
+          />
+        </div>
+      </dialog>
+    </section>
+  );
 }
